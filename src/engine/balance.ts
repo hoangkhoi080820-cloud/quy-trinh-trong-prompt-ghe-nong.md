@@ -8,7 +8,7 @@ export const B = {
   added: { base1: 45, base2: 110, perStop: 7, max: 330 }, // bù giờ (giây)
 
   /** Lợi thế sân nhà, áp dụng như nhau cho mọi đội: hệ số nhân chỉ số hiệu dụng. */
-  home: { attrs: 1.018, away: 0.988 },
+  home: { attrs: 1.021, away: 0.985 },
   /** Mức trình độ chuẩn: chỉ số bằng mức này thì cú sút, cú sút phạt đền… đúng bằng xG. */
   pivot: 65,
 
@@ -24,17 +24,21 @@ export const B = {
 
   shape: {
     attLine: 19, attSlope: 0.52, attMax: 64, attLength: 42,
-    defLine: 7, defSlope: 0.3, defMax: 50, defLength: 31,
+    defLine: 6, defSlope: 0.3, defMax: 50, defLength: 31,
     attWidth: 1, defWidth: 0.7,
     shiftAtt: 0.12, shiftDef: 0.3,
     separate: 6,
     support: 0.16, // tiền vệ nhích về phía bóng để nhận chuyền
-    mark: 0.35,
+    mark: 0.31,
     markRadius: 11,
     markGap: 3,
+    compactLen: 1.2, compactWide: 0.012, // khối phòng ngự co giãn theo `line`
     lineAtt: 0.35, // phần của `line` áp dụng khi có bóng
-    runSpace: 0.035, // khoảng trống sau lưng hàng thủ kích thích chạy chỗ
+    runBase: 0.5, runFrom: 24, runSpace: 0.2, // khoảng trống sau lưng hàng thủ kích thích chạy chỗ
     runRate: 0.02, // tần suất chạy chỗ sau lưng hàng thủ
+    runStriker: 0.4, runWide: 2.5, runMid: 1.2, // chia phần chạy chỗ: tiền đạo cắm, cánh, tiền vệ giữa
+    finalFrom: 60, finalSpan: 22, // từ đây tới khung thành cánh bó vào, tiền vệ băng lên
+    inside: 0.9, insideUp: 14, arrive: 11, lateBox: 88,
   },
 
   press: {
@@ -73,10 +77,14 @@ export const B = {
     intercept: 0.25, interceptSkill: 0.0075, interceptRadius: 1.1,
     control: 0.94, controlSkill: 0.003,
     controlRadius: 2.4,
+    toStriker: 0.36, // giảm việc dồn mọi đường bóng cho tiền đạo cắm
+    openFloor: 0.3, // giá trị còn lại của đường chuyền tới người bị kèm sát
     forward: 1, // mức ưu tiên đường chuyền lên phía trước
     earlyRun: 0.2, // khả năng bứt tốc sớm thành việt vị
     offsideBlind: 0.4, // khả năng không nhận ra đồng đội đang việt vị
     throughTime: 0.95, // khớp quãng chạy với thời gian bóng bay
+    throughSpace: 0.1, // càng nhiều khoảng trống sau lưng hàng thủ thì càng đáng chọc khe
+    turn: 11, turnRadius: 9, // số bước hậu vệ cần để xoay người khi bị chọc khe
     throughLead: 2.2, // mét chọc khe thêm trước mặt người chạy chỗ
   },
 
@@ -92,22 +100,23 @@ export const B = {
     keep: 0.62, // đoạt bóng sạch, còn lại bóng bật ra
   },
 
-  card: { yellow: 0.21, yellowAggression: 0.1, secondYellow: 0.45, red: 0.004, counterFoul: 0.12 },
+  card: { yellow: 0.235, yellowAggression: 0.1, secondYellow: 0.45, red: 0.004, counterFoul: 0.12 },
 
   shot: {
     maxDist: 31,
-    peak: 0.82, d1: 10.6, d2: 20, // hình dạng đường cong xG theo khoảng cách
+    peak: 0.95, d1: 10.6, d2: 20, // hình dạng đường cong xG theo khoảng cách
     header: 0.58,
     pressure: 0.2, // mỗi hậu vệ sát người
+    crowd: 0.06, // mỗi hậu vệ đã lùi về trước khung thành làm cú sút khó thêm
     lane: 0.16, // mỗi hậu vệ trên đường bóng
-    skill: 0.0165, keeper: 0.0145,
-    want: 1.6, // độ thèm sút
-    longWant: 0.75,
+    skill: 0.018, keeper: 0.0145,
+    want: 1.7, // độ thèm sút
+    longWant: 1,
     block: 0.2,
     onTarget: 0.47, onTargetSkill: 0.004,
     post: 0.035,
-    parry: 0.42, parryCorner: 0.65,
-    blockCorner: 0.5,
+    parry: 0.42, parryCorner: 0.8,
+    blockCorner: 0.75,
     speed: 30,
     bigChance: 0.28,
   },
@@ -118,27 +127,27 @@ export const B = {
   cross: { value: 0.075, skill: 0.0022, noise: 2.6, minDepth: 76, minWide: 13 },
   aerial: { radius: 3.2, defenderEdge: 1.32, keeperClaim: 0.3, skill: 0.02, headShot: 0.72 },
 
-  dribble: { value: 0.9, beat: 0.5, skill: 0.01 },
+  dribble: { value: 0.9, beat: 0.5, skill: 0.01, cutFrom: 70, cutIn: 1 },
   clearUnder: 24, // mét: phá bóng khi bị ép trong vùng này
 
   restartWait: { kickoff: 12, afterGoal: 42, throw: 7, goalkick: 13, corner: 22, freekick: 15, penalty: 32 },
 
   tactics: {
     mentality: [
-      { line: -2, push: -0.45, risk: -0.06, shoot: -0.04, width: -0.03, marking: 0.12 },
+      { line: -0.7, push: -0.4, risk: -0.06, shoot: -0.04, width: -0.03, marking: 0.19 },
       {},
-      { line: 2.5, push: 0.5, risk: 0.06, shoot: 0.04, width: 0.03, marking: -0.18 },
+      { line: 1.5, push: 0.5, risk: 0.06, shoot: 0.04, width: 0.03, marking: -0.27 },
     ] as Partial<Params>[],
-    pressing: [{ press: 0.38, line: 0, marking: 0.26 }, { press: 0.55 }, { press: 0.95, line: 1, marking: -0.24 }] as Partial<Params>[],
-    tempo: [{ tempo: 0.2, risk: -0.08, marking: -0.08 }, { tempo: 0.5 }, { tempo: 0.88, risk: 0.08, long: 0.06, line: 0.8 }] as Partial<Params>[],
+    pressing: [{ press: 0.44, line: 0, marking: 0.26 }, { press: 0.55 }, { press: 0.9, line: -0.5, marking: -0.32 }] as Partial<Params>[],
+    tempo: [{ tempo: 0.2, risk: -0.08, marking: -0.18 }, { tempo: 0.5 }, { tempo: 0.88, risk: 0.02, long: 0.02, line: 1.5 }] as Partial<Params>[],
   },
   /** Bù nhẹ để không sơ đồ nào trội hẳn. */
   formation: {
-    '4-4-2': { marking: 0.13, line: 1 },
-    '4-3-3': { marking: 0.09, line: 0.5 },
-    '4-2-3-1': { marking: -0.03 },
-    '3-5-2': { marking: -0.16, line: -1 },
-    '5-3-2': { marking: -0.05 },
+    '4-4-2': { marking: 0.18, line: 1 },
+    '4-3-3': { marking: 0.27, line: 0.5 },
+    '4-2-3-1': { marking: 0.14, line: 1.8 },
+    '3-5-2': { marking: -0.26, line: -2 },
+    '5-3-2': { marking: -0.12 },
   } as Record<FormationId, Partial<Params>>,
 
   /** Thứ tự ổn định khi tính hiệu lực từng tổ hợp. */
@@ -146,9 +155,9 @@ export const B = {
     duration: 480, // giây trận
     cooldown: 420,
     effects: {
-      up: { line: 6, push: 0.45, risk: 0.12 },
-      back: { line: -7, push: -0.5, press: -0.2, marking: 0.1, risk: -0.08 },
-      press: { press: 0.5, line: 2, aggression: 0.15 },
+      up: { line: 1.8, push: 1.1, risk: 0.25, marking: -0.7 },
+      back: { line: -3, push: -0.2, press: 0.2, marking: 0.8, risk: -0.25 },
+      press: { press: 0.5, line: 0, aggression: 0.2, marking: -0.12 },
     } as Record<OrderId, Partial<Params>>,
   },
 

@@ -35,7 +35,7 @@ function Decisions({ list }: { list: DecisionRecord[] }) {
         <li key={i} className="grid grid-cols-[52px_minmax(0,1fr)] gap-2 border-b border-rule py-3">
           <span className="num text-2xl leading-none">{d.minute}'</span>
           <div className="leading-snug">
-            <p><b>{d.title}:</b> {d.label}{d.auto ? ' (trợ lý chọn)' : ''}</p>
+            <p><b>{d.title.replace(/[!?.]$/, "")}:</b> {d.label}{d.auto ? ' (trợ lý chọn)' : ''}</p>
             {d.outcome && <p className="mt-0.5 text-[15px]"><b className={TONE[d.tone][1]}>{TONE[d.tone][0]}.</b> {d.outcome}</p>}
           </div>
         </li>

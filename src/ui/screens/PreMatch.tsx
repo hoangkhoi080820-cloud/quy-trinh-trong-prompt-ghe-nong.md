@@ -28,6 +28,9 @@ export function changeTactics(s: TeamSheet, t: Tactics, players: Record<string, 
   return { ...s, tactics: t, starters: bestLineup(s.starters.map((id) => players[id]!), t.formation).starters };
 }
 
+/** Ba tiền vệ giữa của 3-5-2 đứng sát nhau, giãn ra một chút để nhãn tên không chồng lên nhau. */
+const spread = (v: number) => (v === 0.33 ? 0.29 : v === 0.67 ? 0.71 : v);
+
 export function PreMatch() {
   const save = useGame((g) => g.save)!;
   const setSheet = useGame((g) => g.setSheet);
@@ -75,7 +78,7 @@ export function PreMatch() {
             <div className="min-w-0">
               <h2 className="poster text-[26px]">{foe.name}</h2>
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
-                <span>Thứ {table.indexOf(foeRow) + 1}, {foeRow.points} điểm</span><Form form={foeRow.form} />
+                {foeRow.played > 0 && <span>Thứ {table.indexOf(foeRow) + 1}, {foeRow.points} điểm</span>}<Form form={foeRow.form} />
               </p>
             </div>
           </div>
@@ -83,7 +86,7 @@ export function PreMatch() {
           <p className="mt-2 text-[15px]">
             <b>Cần để mắt:</b> {stars.map((x) => `${x.short} (${POS_NAME[x.pos].toLowerCase()}${stats.get(x.id)!.goals ? `, ${stats.get(x.id)!.goals} bàn` : ''})`).join(', ')}.
           </p>
-          <p className="mt-2 text-[15px] text-mute">Sức mạnh đội hình: {me.short} {me.rating}, {foe.short} {foe.rating}. {home ? 'Bạn đá sân nhà.' : `Bạn đá trên ${foe.stadium.replace('Sân', 'sân')}.`}</p>
+          <p className="mt-2 text-[15px] text-mute">Sức mạnh chung: {me.short} {me.rating}, {foe.short} {foe.rating}. {home ? 'Bạn đá sân nhà.' : `Bạn đá trên ${foe.stadium.replace('Sân', 'sân')}.`}</p>
         </section>
 
         <section className="lg:col-start-1 lg:row-span-3 lg:row-start-1">
@@ -104,7 +107,7 @@ export function PreMatch() {
                 <button
                   key={id} type="button" aria-pressed={sel === id} onClick={() => tap(id)}
                   aria-label={`${POS_NAME[s.pos]}: ${d.short}, ${Math.round(ratingIn(d, s.pos))}${off ? ', trái vị trí' : ''}`}
-                  style={{ left: `${8 + s.v * 84}%`, top: i === 0 ? '91%' : `${75 - s.d * 63}%` }}
+                  style={{ left: `${8 + spread(s.v) * 84}%`, top: i === 0 ? '91%' : `${74 - s.d * 62}%` }}
                   className="absolute flex w-[17.500%] max-w-22 min-w-14 -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center transition-[left,top] duration-200"
                 >
                   <span className="relative grid size-9 place-items-center rounded-full border-2 lg:size-11" style={{ background: i === 0 ? '#15110c' : kit.main, color: i === 0 ? '#fff' : kit.text, borderColor: sel === id ? '#ffd23f' : '#15110c', boxShadow: sel === id ? '0 0 0 4px #ffd23f' : undefined }}>

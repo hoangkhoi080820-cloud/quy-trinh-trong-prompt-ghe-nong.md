@@ -35,6 +35,8 @@
   --club-ink: #b3201c;
 }
 
+/* Đặt trong layer để các lớp tiện ích của Tailwind luôn đè được. */
+@layer base {
 html, body, #root { height: 100%; }
 body {
   margin: 0;
@@ -47,7 +49,14 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+table { border-collapse: collapse; width: 100%; }
+th { font-weight: 600; font-size: 13px; color: var(--color-mute); }
+th, td { padding: 9px 5px; border-bottom: 1px solid var(--color-rule); text-align: center; }
+th:first-child, td:first-child { padding-left: 8px; }
+td.l, th.l { text-align: left; }
+}
 
+@layer components {
 /* Dấu tiếng Việt chồng cao nên chữ áp phích cần dòng thoáng hơn bình thường. */
 .poster { font-family: var(--font-poster); font-weight: 400; line-height: 1.22; text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
 .num { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -79,12 +88,8 @@ button:disabled { cursor: not-allowed; }
 .seg button + button { border-left: 2px solid var(--color-ink); }
 .seg button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
 
-table { border-collapse: collapse; width: 100%; }
-th { font-weight: 600; font-size: 13px; color: var(--color-mute); }
-th, td { padding: 9px 5px; border-bottom: 1px solid var(--color-rule); text-align: center; }
-th:first-child, td:first-child { padding-left: 8px; }
-td.l, th.l { text-align: left; }
 tr.me td { background: var(--club); color: var(--on-club); border-color: var(--club); }
+}
 
 @keyframes slam { 0% { transform: scale(2.4) rotate(-7deg); opacity: 0; } 55% { transform: scale(0.94) rotate(-4deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
 @keyframes rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }

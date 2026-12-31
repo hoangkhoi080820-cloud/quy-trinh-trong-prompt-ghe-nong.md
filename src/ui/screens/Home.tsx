@@ -38,7 +38,7 @@ export function Home() {
                   })}
                 </div>
                 <p className="mb-4 leading-snug md:mb-0 md:text-lg">
-                  {clubById(f.home).stadium}. {foe.short} đang đứng thứ {rank(foe.id)}{foe.style.label ? `, lối chơi ${foe.style.label.toLowerCase()}` : ''}.
+                  {clubById(f.home).stadium}. {foe.short} {table[0]!.played ? `đang đứng thứ ${rank(foe.id)}, ` : ''}đá theo lối {foe.style.label.toLowerCase()}.
                 </p>
               </div>
               <div>

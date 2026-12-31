@@ -4,7 +4,7 @@ const ph = (banThang: string, thungLuoi: string, tot: string, xau: string, thuon
 
 /**
  * Tình huống quyết định. Thêm tình huống mới chỉ cần thêm một mục ở đây, xem README.md.
- * Chỗ thay tên: {minh} {doiThu} {cauThu} {doiPhuong} {phut} {tiSo} {soDo}.
+ * Chỗ thay tên: {minh} {doiThu} {cauThu} {doiPhuong} {phut} {tiSo} (đội mình trước) {bangDiem} (chủ nhà trước, như bảng tỉ số) {soDo}.
  */
 export const SITUATIONS: TinhHuong[] = [
   /* ---------------- Theo sự kiện, ưu tiên cao ---------------- */
@@ -38,7 +38,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'phat-goc-cuoi', tieuDe: 'Phạt góc cuối trận', trongSo: 45,
-    moTa: 'Phút {phut}, tỉ số {tiSo}. {minh} có phạt góc, các trung vệ nhìn về phía bạn chờ hiệu lệnh.',
+    moTa: 'Phút {phut}, tỉ số {bangDiem}. {minh} có phạt góc, các trung vệ nhìn về phía bạn chờ hiệu lệnh.',
     dieuKien: { suKien: 'phatGoc', phut: [65, 90], hieuSo: [-2, 0] },
     luaChon: [
       {
@@ -60,7 +60,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'the-do-minh', tieuDe: 'Mất người!', trongSo: 80,
-    moTa: '{minh} chỉ còn mười người trên sân. Phút {phut}, tỉ số {tiSo}. Phải sắp xếp lại ngay.',
+    moTa: '{minh} chỉ còn mười người trên sân. Phút {phut}, tỉ số {bangDiem}. Phải sắp xếp lại ngay.',
     dieuKien: { suKien: 'theDoMinh', phut: [1, 86] },
     luaChon: [
       {
@@ -82,7 +82,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'the-do-doi-thu', tieuDe: 'Đối thủ mất người', trongSo: 75,
-    moTa: '{doiThu} vừa nhận thẻ đỏ. Cơ hội trước mắt, tỉ số đang là {tiSo}.',
+    moTa: '{doiThu} vừa nhận thẻ đỏ. Cơ hội trước mắt, tỉ số đang là {bangDiem}.',
     dieuKien: { suKien: 'theDoDoiThu', phut: [1, 86] },
     luaChon: [
       {
@@ -172,7 +172,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'hoa-cuoi-tran', tieuDe: 'Một điểm hay ba điểm', trongSo: 80,
-    moTa: 'Phút {phut}, tỉ số {tiSo}. Một điểm đang trong tay, ba điểm nằm trong tầm với.',
+    moTa: 'Phút {phut}, tỉ số {bangDiem}. Một điểm đang trong tay, ba điểm nằm trong tầm với.',
     dieuKien: { phut: [74, 87], hieuSo: [0, 0] },
     luaChon: [
       {
@@ -282,7 +282,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'cuoi-hiep-mot', tieuDe: 'Trước giờ nghỉ', trongSo: 22,
-    moTa: 'Còn vài phút nữa là hết hiệp một, tỉ số {tiSo}. Đây là lúc nhiều đội mất tập trung.',
+    moTa: 'Còn vài phút nữa là hết hiệp một, tỉ số {bangDiem}. Đây là lúc nhiều đội mất tập trung.',
     dieuKien: { phut: [38, 44], hieuSo: [-1, 1] },
     luaChon: [
       {
@@ -491,7 +491,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'thu-mon-ho-qua-hay', tieuDe: 'Thủ môn họ lên đồng', trongSo: 34,
-    moTa: 'Thủ môn {doiThu} cản phá hết cú này đến cú khác. Tỉ số vẫn là {tiSo}.',
+    moTa: 'Thủ môn {doiThu} cản phá hết cú này đến cú khác. Tỉ số vẫn là {bangDiem}.',
     dieuKien: { phut: [30, 82], hieuSo: [-2, 0], cuuThuaDoiThu: 4 },
     luaChon: [
       {
@@ -574,7 +574,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'khan-dai-sot-ruot', tieuDe: 'Khán đài sốt ruột', trongSo: 34,
-    moTa: 'Trống dồn dập, khán giả nhà hô "Tiến lên!". Tỉ số đang là {tiSo}, phút {phut}.',
+    moTa: 'Trống dồn dập, khán giả nhà hô "Tiến lên!". Tỉ số đang là {bangDiem}, phút {phut}.',
     dieuKien: { phut: [55, 84], san: 'nha', hieuSo: [-1, 0] },
     luaChon: [
       {
@@ -615,7 +615,7 @@ export const SITUATIONS: TinhHuong[] = [
   /* ---------------- Chung, luôn phù hợp: bảo đảm trận nào cũng đủ 3 lần ---------------- */
   {
     id: 'doc-the-tran', tieuDe: 'Trợ lý hỏi ý', trongSo: 5,
-    moTa: 'Phút {phut}, tỉ số {tiSo}. Trợ lý đưa bảng chiến thuật: "Thầy muốn đội đánh vào đâu?"',
+    moTa: 'Phút {phut}, tỉ số {bangDiem}. Trợ lý đưa bảng chiến thuật: "Thầy muốn đội đánh vào đâu?"',
     dieuKien: { phut: [8, 88] },
     luaChon: [
       {
@@ -637,7 +637,7 @@ export const SITUATIONS: TinhHuong[] = [
   },
   {
     id: 'dieu-chinh-nhip', tieuDe: 'Chỉnh nhịp trận đấu', trongSo: 5,
-    moTa: 'Trận đấu đang trôi, tỉ số {tiSo}. Bạn đứng ra sát đường biên, cả đội liếc nhìn chờ hiệu lệnh.',
+    moTa: 'Trận đấu đang trôi, tỉ số {bangDiem}. Bạn đứng ra sát đường biên, cả đội liếc nhìn chờ hiệu lệnh.',
     dieuKien: { phut: [8, 88] },
     luaChon: [
       {

@@ -34,9 +34,9 @@ export function Squad() {
             {CLUBS.map((x) => <option key={x.id} value={x.id}>{x.name}{x.id === save.clubId ? ' (đội bạn)' : ''}</option>)}
           </select>
         </label>
-        <div className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
+        <div className="mt-6 gap-x-12 md:columns-2">
           {LINES.map(([name, pos]) => (
-            <section key={name}>
+            <section key={name} className="mb-6 break-inside-avoid">
               <Head>{name}</Head>
               {squad.filter((p) => pos.includes(p.pos)).map((p) => {
                 const x = stats.get(p.id)!;

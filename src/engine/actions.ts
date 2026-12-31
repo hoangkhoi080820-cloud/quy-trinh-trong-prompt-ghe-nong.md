@@ -118,11 +118,13 @@ function passOptions(s: MatchState, p: MatchPlayer, press: number): PassOption[]
     const u = fu(side, tx);
     const v = fv(side, ty);
     const near = pressureOn(s, m);
-    const open = 0.5 + 0.5 * Math.min(1, near / 6);
-    const val = pitchValue(u, v) * open * (through ? 1.15 : 1);
+    const open = B.pass.openFloor + (1 - B.pass.openFloor) * Math.min(1, near / 6);
+    const val = pitchValue(u, v) * open * (through ? 1.15 + Math.max(0, L - limit - B.shape.runFrom) * B.pass.throughSpace : 1);
     const lossU = L - u;
     const loss = pitchValue(lossU, W - v) * 0.9;
     let score = safe * val - (1 - safe) * loss;
+    // Tiền đạo cắm quay lưng về khung thành, luôn có trung vệ sau lưng: chỉ đáng chuyền khi thật sự có lợi.
+    if (m.role === 'TD' && !through) score *= B.pass.toStriker;
     // Thói quen chơi bóng của đội.
     const fwd = u - u0;
     score *= 1 + clamp(fwd / 40, -0.8, 0.8) * (B.pass.forward + P.risk);
@@ -163,7 +165,7 @@ export function decide(s: MatchState, p: MatchPlayer): void {
     if (dGoal < B.shot.maxDist) {
       const est = chanceQuality(s, p, false);
       const far = dGoal > 18;
-      const want = B.shot.want * (far ? B.shot.longWant : 1) * (1 + (far ? 0.9 : 0.25) * P.shoot) * (1 - 0.5 * P.waste);
+      const want = B.shot.want * (far ? B.shot.longWant : 1) * (1 + (far ? 0.9 : 0.25) * P.shoot);
       offer(est * want * (0.8 + (p.eff.shoot - 50) * 0.006), () => shoot(s, p, {}));
     }
     // Tạt
@@ -186,7 +188,8 @@ export function decide(s: MatchState, p: MatchPlayer): void {
 
   const opts = passOptions(s, p, press);
   for (const o of opts) {
-    const safeBias = P.waste > 0 ? 1 + P.waste * (o.p - 0.8) * 1.2 : 1;
+    // Câu giờ: ưu tiên chuyền ngang và về, chấp nhận mất đà tấn công.
+    const safeBias = 1 - P.waste * clamp((fu(side, o.tx) - u) / 25, -0.5, 1) * 0.9;
     offer(o.score * safeBias, () => pass(s, p, o));
   }
 
@@ -194,7 +197,7 @@ export function decide(s: MatchState, p: MatchPlayer): void {
   if (u < B.clearUnder && press < 3.2) offer(0.006 + (3.2 - press) * 0.004 + P.long * 0.003, () => clearBall(s, p));
   else if (best === -Infinity && p.role === 'TM') act = () => clearBall(s, p);
 
-  s.think = Math.max(2, (T.base - T.tempo * P.tempo) * (press < 3 ? T.pressured : 1) + rand(s.rng) * T.jitter + P.waste * 4);
+  s.think = Math.max(2, (T.base - T.tempo * P.tempo) * (press < 3 ? T.pressured : 1) + rand(s.rng) * T.jitter + P.waste * 2);
   act();
 }
 
@@ -218,7 +221,8 @@ export function steer(s: MatchState, p: MatchPlayer): void {
   let du = 1;
   let dv = 0;
   const wide = Math.abs(v - MID) > 16;
-  if (u > 80) dv = ((MID - v) / Math.max(6, L - u)) * (wide && u < 94 ? 0.35 : 1);
+  // Cánh có bóng ở phần sân đối phương thì ngoặt vào trong tìm góc sút.
+  if (u > B.dribble.cutFrom) dv = ((MID - v) / Math.max(6, L - u)) * (wide && u < 94 ? B.dribble.cutIn : 1);
   else dv = (MID - v) * 0.004;
   for (const o of s.teams[other(side)].on) {
     if (o.stun > 0) continue;
@@ -257,6 +261,12 @@ function pass(s: MatchState, p: MatchPlayer, o: PassOption): void {
   s.lastPass = { from: p.id, to: o.mate.id, side: p.side, tick: s.tick };
   const speed = Math.min(P.maxSpeed, P.speed + o.d * P.speedPerM);
   launch(s, { kind: 'pass', tx, ty, loft: o.loft ? 3 + o.d * 0.08 : o.d > 18 ? 0.8 : 0.2, from: p.id, to: o.mate.id, offside }, speed);
+  // Hậu vệ phải xoay người đuổi theo. Hàng thủ càng dâng cao thì quãng đua sau lưng càng dài, càng dễ hở.
+  if (o.through) {
+    for (const d of s.teams[other(p.side)].on) {
+      if (d.role !== 'TM' && dist(d.x, d.y, o.mate.x, o.mate.y) < P.turnRadius) d.stun = Math.max(d.stun, P.turn);
+    }
+  }
   if (o.through && fu(p.side, tx) > 70) emit(s, 'through', p.side, { player: p.id, other: o.mate.id });
   else if (o.loft && fu(p.side, tx) - fu(p.side, p.x) > 24) emit(s, 'longball', p.side, { player: p.id, other: o.mate.id });
 }
@@ -334,7 +344,7 @@ export function cross(s: MatchState, p: MatchPlayer, setPiece: boolean): void {
 
 /* ------------------------------ Sút ------------------------------ */
 
-function lane(s: MatchState, p: MatchPlayer): { near: number; block: MatchPlayer[] } {
+function lane(s: MatchState, p: MatchPlayer): { near: number; crowd: number; block: MatchPlayer[] } {
   const side = p.side;
   const u = fu(side, p.x);
   const v = fv(side, p.y);
@@ -342,6 +352,7 @@ function lane(s: MatchState, p: MatchPlayer): { near: number; block: MatchPlayer
   const dy = MID - v;
   const d = Math.sqrt(dx * dx + dy * dy) || 1;
   let near = 0;
+  let crowd = 0; // số hậu vệ đã kịp về giữa bóng và khung thành
   const block: MatchPlayer[] = [];
   for (const o of s.teams[other(side)].on) {
     if (o.role === 'TM') continue;
@@ -349,11 +360,12 @@ function lane(s: MatchState, p: MatchPlayer): { near: number; block: MatchPlayer
     const ov = fv(side, o.y) - v;
     const r = Math.sqrt(ou * ou + ov * ov);
     if (r < 2.2) near++;
+    if (ou > -1 && Math.abs(fv(side, o.y) - MID) < 20) crowd++;
     const along = (ou * dx + ov * dy) / d;
     if (along < 0.4 || along > Math.min(d, 14)) continue;
     if (Math.abs(ou * dy - ov * dx) / d < 0.9 + along * 0.07) block.push(o);
   }
-  return { near, block };
+  return { near, crowd, block };
 }
 
 /** xG có tính áp lực và người chắn. */
@@ -361,7 +373,7 @@ export function chanceQuality(s: MatchState, p: MatchPlayer, header: boolean): n
   const ln = lane(s, p);
   const g = shotXg(fu(p.side, p.x), fv(p.side, p.y));
   const S = B.shot;
-  const f = (1 - S.pressure * Math.min(2, ln.near)) * (1 - S.lane * Math.min(3, ln.block.length));
+  const f = (1 - S.pressure * Math.min(2, ln.near)) * (1 - S.lane * Math.min(3, ln.block.length)) * (1 - S.crowd * Math.min(7, ln.crowd));
   return g * f * (header ? S.header : 1);
 }
 

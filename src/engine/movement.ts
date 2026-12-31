@@ -44,8 +44,9 @@ function openShape(s: MatchState, team: MatchTeam, side: Side): void {
   const line = att
     ? clamp(S.attLine + S.attSlope * bu + P.line * S.lineAtt, 8, S.attMax)
     : clamp(S.defLine + S.defSlope * bu + P.line, 5.5, S.defMax);
-  const len = att ? S.attLength : S.defLength;
-  const width = att ? S.attWidth * P.width : S.defWidth;
+  // Lùi sâu thì cả khối co lại theo chiều dọc lẫn chiều ngang, dâng cao thì khối giãn ra.
+  const len = att ? S.attLength : S.defLength + clamp(P.line, -9, 9) * S.compactLen;
+  const width = att ? S.attWidth * P.width : S.defWidth + clamp(P.line, -9, 9) * S.compactWide;
   const shift = att ? S.shiftAtt : S.shiftDef;
   const wideBall = att && bu > 76 && Math.abs(bv - MID) > 12;
   let boxSpot = 0;
@@ -71,6 +72,15 @@ function openShape(s: MatchState, team: MatchTeam, side: Side): void {
           v += (bv - v) * S.support;
         }
       }
+      // Vào một phần ba cuối sân: cánh bó vào trong, tiền vệ băng lên tuyến hai.
+      const fin = clamp((bu - S.finalFrom) / S.finalSpan, 0, 1);
+      const wideSlot = Math.abs(slot.v - 0.5) > 0.3;
+      if (fin > 0 && slot.d >= 0.4 && slot.d < 0.92) {
+        if (wideSlot) {
+          v += (MID - v) * S.inside * fin * (sameFlank ? 0.6 : 1);
+          u += S.insideUp * fin;
+        } else u += S.arrive * fin;
+      }
       if (wideBall && slot.d >= 0.46) {
         // Bóng ở biên sâu: tiền đạo và cánh đối diện cắt vào vòng cấm.
         const farWing = slot.d < 0.92 && Math.abs(slot.v - 0.5) > 0.3 && !sameFlank;
@@ -80,7 +90,7 @@ function openShape(s: MatchState, team: MatchTeam, side: Side): void {
           boxSpot++;
           urge = 0.9;
         } else if (Math.abs(slot.v - 0.5) < 0.3) {
-          u = Math.max(u, 84);
+          u = Math.max(u, S.lateBox);
         }
       }
       if (p.run > 0) {
@@ -92,7 +102,7 @@ function openShape(s: MatchState, team: MatchTeam, side: Side): void {
         u = Math.min(u, limit - 0.6);
         // Chạy chỗ sau lưng hàng thủ khi đồng đội có bóng.
         const canRun = s.ball.owner && s.ball.owner !== p.id && slot.d > 0.44 && fu(side, p.x) > limit - 9 && limit < L - 12;
-        if (canRun && p.stamina > 30 && rand(s.rng) < B.shape.runRate * slot.d * (0.5 + (L - limit) * S.runSpace) * (1 + 0.6 * P.risk + 0.4 * P.push)) p.run = 14;
+        if (canRun && p.stamina > 30 && rand(s.rng) < S.runRate * (slot.d >= 0.92 ? S.runStriker : wideSlot ? S.runWide : S.runMid) * (S.runBase + Math.max(0, L - limit - S.runFrom) * S.runSpace) * (1 + 0.6 * P.risk + 0.4 * P.push)) p.run = 14;
       }
     } else {
       p.run = 0;
@@ -294,7 +304,7 @@ function cornerShape(s: MatchState, team: MatchTeam, side: Side): void {
 }
 
 const cornerRank = (p: MatchPlayer, attack: boolean): number =>
-  p.eff.physical + (attack ? p.eff.shoot * 0.2 + (p.role === 'TRV' ? 22 : 0) + (p.role === 'TD' ? 26 : 0)
+  p.eff.physical + (attack ? p.eff.shoot * 0.2 + (p.role === 'TRV' ? 22 : 0) + (p.role === 'TD' ? 14 : 0)
     - (p.role === 'HVT' || p.role === 'HVP' ? 20 : 0) : p.eff.defend * 0.8);
 
 function penaltyShape(s: MatchState, team: MatchTeam, side: Side): void {

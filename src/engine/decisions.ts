@@ -209,7 +209,7 @@ export function resolveDecision(s: MatchState, side: Side, choice: number, auto:
   };
   s.decisions.push(rec);
   const effects: TacDong[] = c ? c.tacDong : [{ loai: 'nguoiDaPhat', thu: choice }];
-  emit(s, 'decision', side, { text: `${q.title}: ${opt.label}`, ...(q.subject ? { player: q.subject } : {}) });
+  emit(s, 'decision', side, { text: `${q.title.replace(/[!?.]$/, "")}: ${opt.label}`, ...(q.subject ? { player: q.subject } : {}) });
   for (const e of effects) applyEffect(s, side, e, q, mins * 60, `qd-${s.decisions.length}`);
   // Hẹn lần hỏi kế tiếp sao cho đủ số lần dự kiến trước phút 88.
   const d = s.director;
@@ -341,5 +341,6 @@ export function fill(s: MatchState, side: Side, text: string, subject: string | 
     .replaceAll('{doiPhuong}', n(rival))
     .replaceAll('{phut}', minuteLabel(s))
     .replaceAll('{tiSo}', `${s.teams[side].stats.goals}-${s.teams[other(side)].stats.goals}`)
+    .replaceAll('{bangDiem}', `${s.teams[0].stats.goals}-${s.teams[1].stats.goals}`)
     .replaceAll('{soDo}', s.teams[other(side)].tactics.formation);
 }

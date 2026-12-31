@@ -28,7 +28,7 @@ const BASE_PARAMS: Params = {
 
 const LIMIT: Record<keyof Params, [number, number]> = {
   line: [-16, 16], width: [0.75, 1.25], press: [0, 1.4], tempo: [0, 1.3], risk: [-0.8, 0.8], cross: [-1, 1.2],
-  long: [-1, 1], shoot: [-1, 1], dribble: [-1, 1], aggression: [-0.8, 0.8], marking: [0, 1], push: [-1.2, 1.2],
+  long: [-1, 1], shoot: [-1, 1], dribble: [-1, 1], aggression: [-0.8, 0.8], marking: [-0.5, 1.5], push: [-1.2, 1.2],
   waste: [0, 1], flank: [-1, 1], trap: [0, 1], morale: [-0.06, 0.06],
 };
 

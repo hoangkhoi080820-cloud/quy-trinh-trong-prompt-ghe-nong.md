@@ -49,7 +49,7 @@ export interface Params {
   shoot: number; // -1..1 ưa sút xa
   dribble: number; // -1..1 ưa rê
   aggression: number; // -1..1 độ quyết liệt khi tranh chấp
-  marking: number; // 0..1 kèm chặt
+  marking: number; // -0.5..1.5 kèm chặt, 0.5 = chuẩn. Giới hạn rộng để các đánh đổi cộng dồn đủ
   push: number; // -1..1 số người dâng lên khi tấn công
   waste: number; // 0..1 câu giờ
   flank: number; // -1 trái .. 1 phải

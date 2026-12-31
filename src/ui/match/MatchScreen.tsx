@@ -93,10 +93,25 @@ function Match({ c, why, restarted }: { c: MatchController; why: [string, string
     return () => ro.disconnect();
   }, [c, view]);
 
+  const resume = useRef(false);
   const openSub = useCallback((off: string | null) => {
+    resume.current = c.mode === 'playing';
     c.pause();
     setSub({ off });
   }, [c]);
+
+  const closeSub = () => {
+    setSub(null);
+    if (resume.current) c.play();
+  };
+
+  // Đá nhanh không hoàn tác được nên cần chạm lần hai để xác nhận.
+  const [sure, setSure] = useState(false);
+  useEffect(() => {
+    if (!sure) return;
+    const t = setTimeout(() => setSure(false), 3500);
+    return () => clearTimeout(t);
+  }, [sure]);
 
   const leave = () => {
     const f = friendly?.fixture ?? useGame.getState().save!.fixtures.find((x) => x.id === useGame.getState().save!.live!.fixtureId)!;
@@ -196,8 +211,8 @@ function Match({ c, why, restarted }: { c: MatchController; why: [string, string
         {([1, 2, 4] as const).map((v) => (
           <button key={v} type="button" aria-pressed={settings.speed === v} onClick={() => setSettings({ speed: v })} className="num w-11 border-l border-rule text-lg aria-pressed:bg-ink aria-pressed:text-white">{v}x</button>
         ))}
-        <button type="button" disabled={c.mode === 'done'} onClick={() => c.finishNow()} className="min-w-0 flex-1 border-l border-rule px-2 text-sm font-semibold disabled:opacity-40" title={me === null ? '' : 'Trợ lý quyết thay các tình huống và thay người khi cần'}>
-          Đá nhanh<span className="max-[380px]:hidden"> đến hết trận</span>
+        <button type="button" disabled={c.mode === 'done'} onClick={() => (sure ? c.finishNow() : setSure(true))} className={`min-w-0 flex-1 border-l border-rule px-2 text-sm leading-tight font-semibold disabled:opacity-40 ${sure ? 'bg-bad text-white' : ''}`}>
+          {sure ? (me === null ? 'Chạm lần nữa để tới kết quả' : 'Chạm lần nữa, trợ lý cầm nốt') : <>Đá nhanh<span className="max-[380px]:hidden"> đến hết trận</span></>}
         </button>
         {!wide && (
           <button type="button" onClick={() => setSettings({ view: view === 'doc' ? 'ngang' : 'doc' })} className="grid w-11 place-items-center border-l border-rule" aria-label={view === 'doc' ? 'Xem toàn sân nằm ngang' : 'Xem sân dọc theo bóng'}>
@@ -287,10 +302,10 @@ function Match({ c, why, restarted }: { c: MatchController; why: [string, string
 
       {sub && me !== null && (
         <SubSheet
-          s={s} side={me} start={sub.off} onClose={() => setSub(null)}
+          s={s} side={me} start={sub.off} onClose={closeSub}
           onSub={(off, on) => {
             c.command({ t: 'sub', side: me, off, on });
-            setSub(null);
+            closeSub();
           }}
         />
       )}

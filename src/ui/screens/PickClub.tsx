@@ -28,7 +28,7 @@ export function PickClub({ id, onPick }: { id: string; onPick: (id: string) => v
             </button>
           ))}
         </div>
-        <article key={id} className="lg:border-2 lg:border-ink">
+        <article key={id} className="lg:self-start lg:border-2 lg:border-ink">
           <div className="rays rays-top flex items-center gap-4 px-4 py-5 lg:px-6 lg:py-8">
             <Crest club={c} size={92} />
             <div className="min-w-0">
