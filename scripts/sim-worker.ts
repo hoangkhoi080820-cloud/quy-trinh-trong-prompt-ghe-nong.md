@@ -1,16 +1,19 @@
-import { CLUBS, CLUB_IDS } from '../src/data/clubs';
-import { generateLeague, squadOf } from '../src/data/squads';
-import { bestLineup } from '../src/ai/lineup';
+import { planFor, setupFixture } from '../src/ai/fixture';
+import { LiveMatch } from '../src/ai/live';
+import { CLUB_IDS } from '../src/data/clubs';
+import { generateLeague } from '../src/data/squads';
+import { applyCommand, step } from '../src/engine/match';
 import { hashSeed } from '../src/engine/rng';
 import { buildSchedule } from '../src/engine/schedule';
-import type { MatchState, TeamSheet } from '../src/engine/types';
+import type { MatchState } from '../src/engine/types';
 import { labSetup, runToEnd, type LabSide } from './lab';
 import { applyOverrides } from './override';
 
 applyOverrides(process.argv.slice(2));
 
 export type Job =
-  | { kind: 'league'; from: number; to: number }
+  | { kind: 'league'; from: number; to: number; human?: boolean }
+  | { kind: 'decide'; from: number; to: number; forks: number }
   | { kind: 'lab'; seed: number; n: number; a: LabSide; b: LabSide };
 
 export interface Tally {
@@ -37,7 +40,7 @@ function add(t: Tally, s: MatchState, aSide: 0 | 1): void {
   t.decisions += s.decisions.length;
 }
 
-function run(job: Job): Tally {
+function run(job: Exclude<Job, { kind: 'decide' }>): Tally {
   const t = zero();
   if (job.kind === 'lab') {
     for (let i = 0; i < job.n; i++) {
@@ -52,17 +55,48 @@ function run(job: Job): Tally {
     const season = Math.floor(i / 90);
     const players = generateLeague(hashSeed('sim', season));
     const f = buildSchedule(CLUB_IDS, season)[i % 90]!;
-    const sheet = (id: string): TeamSheet => {
-      const c = CLUBS.find((x) => x.id === id)!;
-      const l = bestLineup(squadOf(players, id), c.style.tactics.formation);
-      return { clubId: id, tactics: c.style.tactics, starters: l.starters, bench: l.bench };
-    };
-    const st = (id: string) => CLUBS.find((x) => x.id === id)!.style.bias;
-    add(t, runToEnd({ seed: hashSeed('sim', i), sheets: [sheet(f.home), sheet(f.away)], styles: [st(f.home), st(f.away)], players, names: [f.home, f.away], human: null }), 0);
+    const seed = hashSeed('sim', i);
+    const mine = job.human ? { sheet: planFor(players, f, (i % 2) as 0 | 1, seed).sheet, recent: [] } : undefined;
+    add(t, new LiveMatch(setupFixture(players, f, seed, mine).setup).finish(), 0);
   }
   return t;
 }
 
+export type Branch = Record<string, { n: number; pts: number; gd: number }>;
+
+/** Tại mỗi thẻ tình huống, rẽ nhánh theo từng lựa chọn với nhiều seed rồi so điểm số cuối trận. */
+function branch(job: Extract<Job, { kind: 'decide' }>): Branch {
+  const out: Branch = {};
+  for (let i = job.from; i < job.to; i++) {
+    const players = generateLeague(hashSeed('sim', i >> 3));
+    const f = buildSchedule(CLUB_IDS, i)[i % 90]!;
+    const side = (i % 2) as 0 | 1;
+    const m = new LiveMatch(setupFixture(players, f, hashSeed('re', i), { sheet: planFor(players, f, side, i).sheet, recent: [] }).setup);
+    while (!m.done) {
+      const q = m.state.pending;
+      if (q) {
+        q.options.forEach((_, c) => {
+          const cell = (out[`${q.situationId}#${c}`] ??= { n: 0, pts: 0, gd: 0 });
+          for (let k = 0; k < job.forks; k++) {
+            const s = structuredClone(m.state);
+            applyCommand(s, { t: 'decide', side, choice: c });
+            s.rng.s = hashSeed(i, s.tick, k); // cùng seed cho mọi lựa chọn
+            s.setup = { ...s.setup, human: null };
+            while (s.phase !== 'full') step(s);
+            const d = s.teams[side].stats.goals - s.teams[side === 0 ? 1 : 0].stats.goals;
+            cell.n++;
+            cell.gd += d;
+            cell.pts += d > 0 ? 3 : d === 0 ? 1 : 0;
+          }
+        });
+      }
+      m.assist();
+      m.advance();
+    }
+  }
+  return out;
+}
+
 process.on('message', (m: { i: number; job: Job }) => {
-  process.send!({ i: m.i, r: run(m.job) });
+  process.send!({ i: m.i, r: m.job.kind === 'decide' ? branch(m.job) : run(m.job) });
 });

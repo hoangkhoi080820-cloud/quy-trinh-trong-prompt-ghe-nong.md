@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "sim": "tsx scripts/sim.ts"
+    "sim": "tsx scripts/sim.ts",
+    "sim:quyetdinh": "tsx scripts/decisions.ts"
   },
   "dependencies": {
     "@fontsource/anton": "^6.0.2",

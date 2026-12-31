@@ -55,6 +55,7 @@ export function award(s: MatchState, kind: RestartKind, side: Side, x: number, y
   if (kind === 'corner') {
     team.stats.corners++;
     emit(s, 'corner', side, { player: s.restart.taker });
+    s.director.hint = 'corner';
   }
 }
 

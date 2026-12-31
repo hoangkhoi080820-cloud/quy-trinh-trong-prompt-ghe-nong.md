@@ -27,6 +27,7 @@ const lab = (key: string, n: number, a: { r: number; t: Tactics }, b: { r: numbe
 const league: Job[] = [];
 for (let i = 0; i < N; i += CHUNK) league.push({ kind: 'league', from: i, to: Math.min(N, i + CHUNK) });
 groups.push({ key: 'league', jobs: league });
+groups.push({ key: 'human', jobs: league.slice(0, Math.max(1, Math.ceil(league.length / 5))).map((j) => ({ ...j, human: true })) });
 lab('gap', N, { r: 70, t: NEUTRAL }, { r: 62, t: NEUTRAL }, 1);
 
 type Cmp = { title: string; names: string[]; make: (i: number) => Tactics };
@@ -73,6 +74,9 @@ line('Đội hơn 8 điểm tổng thắng', G.aWin / G.n, 0.5, 0.65, pc, '50–
 const per = (k: keyof Tally) => (L[k] / L.n / 2).toFixed(1);
 console.log(`\n  Tham khảo mỗi đội: xG ${(L.xg / L.n / 2).toFixed(2)} · trúng đích ${per('onTarget')} · góc ${per('corners')} · phạm lỗi ${per('fouls')} · việt vị ${per('offsides')} · tạt ${per('crosses')} · chuyền ${per('passes')} (${pc(L.passesOk / L.passes)}) · thay người ${per('subs')}`);
 console.log(`  Mỗi trận: thẻ đỏ ${(L.reds / L.n).toFixed(2)} · phạt đền ${(L.pens / L.n).toFixed(2)} · khách thắng ${pc(L.away / L.n)}`);
+
+const H = sum.get('human')!;
+console.log(`  Trận có người chơi (trợ lý chọn thay, ${H.n} trận): ${(H.decisions / H.n).toFixed(2)} quyết định mỗi trận · ${(H.goals / H.n).toFixed(2)} bàn`);
 
 cmps.forEach((c, k) => {
   if (only && !only.includes(String(k))) return;

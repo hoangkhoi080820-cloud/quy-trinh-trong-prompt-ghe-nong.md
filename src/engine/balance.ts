@@ -160,6 +160,7 @@ export const B = {
     gap: 600, // giây trận tối thiểu giữa hai lần
     firstFrom: 540, firstTo: 1080,
     lastAt: 5280, // sau phút 88 không hỏi nữa
+    lateFrom: 3960, lateSpan: 780, // lần cuối rơi vào phút 66–79
     chancePerMinute: 0.35,
     forceAfter: 300,
     judge: 0.12, // chênh xG đủ để coi là "có tác dụng" / "phản tác dụng"
