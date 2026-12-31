@@ -10,12 +10,13 @@ Cần Node.js 22 trở lên.
 npm install
 npm run dev        # mở địa chỉ hiện ra trong trình duyệt
 npm run build      # kiểm tra kiểu và đóng gói vào dist/
+npm run build:motfile   # gộp tất cả vào một tệp dist/ghe-nong.html, bấm đúp là chơi
 npm run preview    # xem bản đã đóng gói
 npm test           # kiểm thử
 npm run sim        # báo cáo cân bằng 1.000 trận, khoảng 2 phút
 ```
 
-`dist/` là trang tĩnh, đặt lên bất kỳ chỗ nào phục vụ được tệp tĩnh. Không mở thẳng `index.html` bằng `file://` vì trình duyệt chặn module.
+`dist/` là trang tĩnh, đặt lên bất kỳ chỗ nào phục vụ được tệp tĩnh. Riêng `index.html` không mở thẳng từ ổ đĩa được vì trình duyệt chặn module, muốn vậy hãy dùng bản một tệp.
 
 ### Phím tắt trên máy tính
 
