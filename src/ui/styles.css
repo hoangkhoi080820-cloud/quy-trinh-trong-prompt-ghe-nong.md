@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@import '@fontsource/anton/400.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/800.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@theme {
+  --font-poster: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-num: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --color-ink: #15110c;
+  --color-paper: #fcfbf7;
+  --color-mute: #5d564c;
+  --color-rule: #d9d4c8;
+  --color-wash: #f0ede4;
+  --color-good: #17663a;
+  --color-bad: #b3201c;
+  --color-club: var(--club);
+  --color-club-deep: var(--club-deep);
+  --color-on-club: var(--on-club);
+  --color-club2: var(--club2);
+  --color-on-club2: var(--on-club2);
+  --color-club-ink: var(--club-ink);
+}
+
+:root {
+  color-scheme: light;
+  --club: #c8241f;
+  --club-deep: #ac1f1b;
+  --on-club: #ffffff;
+  --club2: #ffd23f;
+  --on-club2: #15110c;
+  --club-ink: #b3201c;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+
+/* Dấu tiếng Việt chồng cao nên chữ áp phích cần dòng thoáng hơn bình thường. */
+.poster { font-family: var(--font-poster); font-weight: 400; line-height: 1.22; text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+.num { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Tia nắng áp phích, đổi màu theo CLB */
+.rays {
+  background-color: var(--club);
+  background-image: repeating-conic-gradient(from 0deg at 50% 118%, var(--club) 0 7deg, var(--club-deep) 7deg 14deg);
+  color: var(--on-club);
+}
+.rays-top { background-image: repeating-conic-gradient(from 0deg at 12% -30%, var(--club) 0 6deg, var(--club-deep) 6deg 12deg); }
+
+/* Tiêu đề mục: gạch đậm sát mép trên như cột báo */
+.head { border-top: 5px solid var(--color-ink); padding-top: 8px; font-family: var(--font-poster); font-size: 21px; line-height: 1.3; text-transform: uppercase; font-weight: 400; }
+
+.btn-main {
+  display: flex; align-items: center; justify-content: center; min-height: 60px; width: 100%; padding: 8px 20px;
+  background: var(--color-ink); color: #fff; font-family: var(--font-poster); font-size: 25px; line-height: 1.3; text-transform: uppercase; border: 0;
+  transition: transform 0.12s ease-out;
+}
+.btn-main:active:not(:disabled) { transform: translateY(2px); }
+.btn-main:disabled { opacity: 0.55; }
+.btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--color-ink); background: transparent; font-weight: 600; }
+.btn-line:hover:not(:disabled) { background: var(--color-ink); color: #fff; }
+.btn-line:disabled { opacity: 0.4; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 2px solid var(--color-ink); }
+.seg button { min-height: 44px; padding: 4px 2px; border: 0; background: transparent; font-weight: 600; font-size: 14px; line-height: 1.2; }
+.seg button + button { border-left: 2px solid var(--color-ink); }
+.seg button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
+
+table { border-collapse: collapse; width: 100%; }
+th { font-weight: 600; font-size: 13px; color: var(--color-mute); }
+th, td { padding: 9px 5px; border-bottom: 1px solid var(--color-rule); text-align: center; }
+th:first-child, td:first-child { padding-left: 8px; }
+td.l, th.l { text-align: left; }
+tr.me td { background: var(--club); color: var(--on-club); border-color: var(--club); }
+
+@keyframes slam { 0% { transform: scale(2.4) rotate(-7deg); opacity: 0; } 55% { transform: scale(0.94) rotate(-4deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
+@keyframes rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.slam { animation: slam 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.rise { animation: rise 0.22s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.crest-hole { fill: var(--hole); }
