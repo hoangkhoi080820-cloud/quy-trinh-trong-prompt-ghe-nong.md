@@ -333,10 +333,11 @@ export interface MatchSetup {
   recentSituations?: string[];
 }
 
-export type Phase = 'dead' | 'play' | 'half' | 'full';
+export type Phase = 'dead' | 'play' | 'full';
 
 export interface MatchState {
   setup: MatchSetup;
+  byId: Map<string, MatchPlayer>;
   rng: { s: number };
   tick: number;
   half: 1 | 2;
