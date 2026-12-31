@@ -61,3 +61,15 @@ export function suggestTactics(club: Club, squad: readonly Player[]): Tactics {
   const formation = FORMATION_IDS.reduce((a, b) => (score(b) > score(a) ? b : a));
   return { ...club.style.tactics, formation };
 }
+
+/** Đổi chỗ hai người bất kỳ trong danh sách: trên sân với nhau, hoặc trên sân với dự bị. */
+export function swapPlayers(s: TeamSheet, a: string, b: string): TeamSheet {
+  const f = (id: string) => (id === a ? b : id === b ? a : id);
+  return { ...s, starters: s.starters.map(f), bench: s.bench.map(f) };
+}
+
+/** Đổi sơ đồ: giữ nguyên 11 người, xếp lại vào các ô hợp nhất. */
+export function changeTactics(s: TeamSheet, t: Tactics, players: Record<string, Player>): TeamSheet {
+  if (t.formation === s.tactics.formation) return { ...s, tactics: t };
+  return { ...s, tactics: t, starters: bestLineup(s.starters.map((id) => players[id]!), t.formation).starters };
+}

@@ -1,5 +1,5 @@
 import type { Side } from '../engine/types';
-import type { Kit } from './color';
+import { GRASS, type Kit } from './color';
 import type { Frame } from './frames';
 
 const LEN = 105;
@@ -17,7 +17,6 @@ export interface PitchLook {
   up: Side;
 }
 
-const GRASS = ['#3f8a45', '#478f4b'];
 const KEEPER: [Kit, Kit] = [
   { main: '#2b2b2b', trim: '#f4e04d', text: '#f4e04d' },
   { main: '#c9f25c', trim: '#2b2b2b', text: '#15110c' },

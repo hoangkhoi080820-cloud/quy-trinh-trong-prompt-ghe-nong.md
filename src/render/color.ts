@@ -63,12 +63,16 @@ export interface Kit {
 
 const kit = (main: string, trim: string): Kit => ({ main, trim, text: onColor(main) });
 const CLASH = 230;
+export const GRASS = ['#3f8a45', '#478f4b'] as const;
+/** Áo phải tách khỏi mặt cỏ, nếu không cầu thủ sẽ chìm vào sân. */
+const seen = (k: Kit): boolean => distance(k.main, GRASS[0]) >= 140;
 
-/** Áo đấu hai đội. Trùng màu thì đội khách đổi sang áo phụ, rồi tới áo trắng hoặc đen. */
+/** Áo đấu hai đội. Màu gần màu cỏ thì mặc áo phụ. Trùng màu thì đội khách đổi sang áo phụ, rồi tới áo trắng hoặc đen. */
 export function kitsFor(home: [string, string], away: [string, string]): [Kit, Kit] {
-  const h = kit(home[0], home[1]);
+  const own = kit(home[0], home[1]);
+  const h = seen(own) ? own : kit(home[1], home[0]);
   const options = [kit(away[0], away[1]), kit(away[1], away[0]), kit('#ffffff', away[0]), kit(INK, away[0])];
-  const ok = options.find((k) => distance(k.main, h.main) >= CLASH);
+  const ok = options.find((k) => seen(k) && distance(k.main, h.main) >= CLASH);
   return [h, ok ?? options.reduce((a, b) => (distance(b.main, h.main) > distance(a.main, h.main) ? b : a))];
 }
 

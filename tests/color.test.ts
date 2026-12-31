@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLUBS } from '../src/data/clubs';
-import { contrast, distance, kitsFor, PAPER, themeFor } from '../src/render/color';
+import { contrast, distance, GRASS, kitsFor, PAPER, themeFor } from '../src/render/color';
 
 describe('màu sắc', () => {
   it.each(CLUBS.map((c) => [c.name, c.colors] as const))('%s: chữ luôn đạt tương phản 4,5:1', (_n, colors) => {
@@ -15,6 +15,7 @@ describe('màu sắc', () => {
       if (a === b) continue;
       const [h, k] = kitsFor(a.colors, b.colors);
       expect(distance(h.main, k.main)).toBeGreaterThanOrEqual(230);
+      for (const x of [h, k]) expect(distance(x.main, GRASS[0])).toBeGreaterThanOrEqual(140);
       expect(contrast(h.main, h.text)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(k.main, k.text)).toBeGreaterThanOrEqual(4.5);
     }

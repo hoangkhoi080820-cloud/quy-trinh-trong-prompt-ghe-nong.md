@@ -288,13 +288,13 @@ function Match({ c, why, restarted }: { c: MatchController; why: [string, string
               >
                 {wait > 0 && !isOn && <span className="absolute inset-y-0 left-0 bg-rule" style={{ width: `${(wait / B.order.cooldown) * 100}%` }} />}
                 {isOn && <span className="absolute bottom-0 left-0 h-1.5 bg-on-club" style={{ width: `${left * 100}%` }} />}
-                <span className="relative block text-[15px]">{name}</span>
+                <span className="relative block text-[15px] whitespace-nowrap max-[380px]:text-[13.500px]">{name}</span>
                 <span className="relative block text-xs font-semibold">{isOn ? `còn ${Math.ceil((active.until - s.time) / 60)} phút` : wait > 0 ? `chờ ${Math.ceil(wait / 60)} phút` : wide ? `phím ${key}` : 'sẵn sàng'}</span>
               </button>
             );
           })}
           <button type="button" disabled={busy || mine!.subsUsed >= B.subs.max} onClick={() => openSub(null)} className="h-15 bg-ink px-1 leading-tight font-extrabold text-white disabled:opacity-50">
-            <span className="block text-[15px]">Thay người</span>
+            <span className="block text-[15px] whitespace-nowrap max-[380px]:text-[13.500px]">Thay người</span>
             <span className="block text-xs font-semibold">còn {B.subs.max - mine!.subsUsed}{wide ? ', phím R' : ''}</span>
           </button>
         </div>

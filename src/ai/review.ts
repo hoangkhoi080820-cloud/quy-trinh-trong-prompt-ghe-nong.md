@@ -1,6 +1,6 @@
 import { B } from '../engine/balance';
 import { bestSub } from '../engine/decisions';
-import { overall, ratingIn } from '../engine/ratings';
+import { ratingIn } from '../engine/ratings';
 import type { Club, Command, FormationId, Level, MatchPlayer, MatchState, Pos, Side, Tactics } from '../engine/types';
 
 const lv = (n: number): Level => (n <= 0 ? 0 : n >= 2 ? 2 : 1);
@@ -109,7 +109,3 @@ export function subsFor(s: MatchState, side: Side, club: { short: string }, diff
 
 const attackShape = (f: FormationId): FormationId => (f === '5-3-2' ? '4-4-2' : f === '4-4-2' ? '4-3-3' : f === '4-3-3' ? '3-5-2' : '4-3-3');
 const denser = (f: FormationId): FormationId => (f === '4-4-2' ? '4-2-3-1' : f === '4-3-3' ? '4-2-3-1' : f === '4-2-3-1' ? '3-5-2' : f === '3-5-2' ? '5-3-2' : '3-5-2');
-
-/** Đánh giá nhanh sức mạnh đội hình đang đá, dùng cho giao diện. */
-export const lineupPower = (s: MatchState, side: Side): number =>
-  Math.round(s.teams[side].on.reduce((a, p) => a + overall(s.setup.players[p.id]!) * p.fit, 0) / Math.max(1, s.teams[side].on.length));

@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { autoSheet } from '../../ai/coach';
-import { bestLineup } from '../../ai/lineup';
+import { autoSheet, changeTactics, swapPlayers } from '../../ai/coach';
 import { clubById } from '../../data/clubs';
 import { POS_CODE, POS_NAME } from '../../data/positions';
 import { squadOf } from '../../data/squads';
 import { FORMATIONS } from '../../engine/formations';
 import { overall, positionFit, ratingIn } from '../../engine/ratings';
-import type { Player, Pos, Tactics, TeamSheet } from '../../engine/types';
+import type { Pos } from '../../engine/types';
 import { kitsFor } from '../../render/color';
 import { myFixture, playerStats, tableOf } from '../../store/season';
 import { useGame } from '../../store/game';
@@ -15,18 +14,6 @@ import { Crest } from '../Crest';
 import { Form } from '../league';
 import { Options } from '../Options';
 import { BackBar } from '../Shell';
-
-/** Đổi chỗ hai người bất kỳ trong danh sách: trên sân với nhau, hoặc trên sân với dự bị. */
-export function swapPlayers(s: TeamSheet, a: string, b: string): TeamSheet {
-  const f = (id: string) => (id === a ? b : id === b ? a : id);
-  return { ...s, starters: s.starters.map(f), bench: s.bench.map(f) };
-}
-
-/** Đổi sơ đồ: giữ nguyên 11 người, xếp lại vào các ô hợp nhất. */
-export function changeTactics(s: TeamSheet, t: Tactics, players: Record<string, Player>): TeamSheet {
-  if (t.formation === s.tactics.formation) return { ...s, tactics: t };
-  return { ...s, tactics: t, starters: bestLineup(s.starters.map((id) => players[id]!), t.formation).starters };
-}
 
 /** Ba tiền vệ giữa của 3-5-2 đứng sát nhau, giãn ra một chút để nhãn tên không chồng lên nhau. */
 const spread = (v: number) => (v === 0.33 ? 0.29 : v === 0.67 ? 0.71 : v);
